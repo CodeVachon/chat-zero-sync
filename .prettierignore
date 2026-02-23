@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.bun/
+
+# Build output
+dist/
+.output/
+.vinxi/
+build/
+
+# Generated files
+drizzle/
+.drizzle/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Package manager
+bun.lock
+bun.lockb
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache/
+.turbo/
