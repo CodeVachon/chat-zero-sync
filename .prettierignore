@@ -2,6 +2,15 @@
 node_modules/
 .bun/
 
+# TanStack / Nitro generated
+.nitro/
+.tanstack/
+.wrangler/
+.vinxi/
+.output/
+dist-ssr/
+todos.json
+
 # Build output
 dist/
 .output/

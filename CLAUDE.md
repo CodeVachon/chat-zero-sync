@@ -20,7 +20,7 @@
 | Layer           | Technology                                                     |
 | --------------- | -------------------------------------------------------------- |
 | Framework       | TanStack Start + ShadCN (Nova style, Cyan theme, DM Sans font) |
-| Package Manager | **Bun** — always use `bun` / `bunx`, never `npm` or `npx`     |
+| Package Manager | **Bun** — always use `bun` / `bunx`, never `npm` or `npx`      |
 | Database        | PostgreSQL 17 (Docker, `wal_level=logical`)                    |
 | ORM             | Drizzle ORM                                                    |
 | Auth            | Better-Auth (email/password, no email verification)            |
@@ -79,17 +79,17 @@ drizzle/                ← generated migrations (git-tracked)
 
 **Prettier is enforced.** All files must be formatted before committing. Config lives in `prettier.config.mjs`.
 
-| Rule             | Value                                          |
-| ---------------- | ---------------------------------------------- |
-| Print width      | 100                                            |
-| Tab width        | 4 spaces (2 for `.json` and `.yml`)            |
-| Tabs             | No — spaces only                               |
-| Quotes           | Double quotes (`"`) — never single quotes      |
-| Semicolons       | Yes                                            |
-| Bracket spacing  | Yes — `{ foo }` not `{foo}`                    |
-| Arrow parens     | Always — `(x) => x` not `x => x`              |
-| End of line      | LF                                             |
-| Trailing commas  | None                                           |
+| Rule            | Value                                     |
+| --------------- | ----------------------------------------- |
+| Print width     | 100                                       |
+| Tab width       | 4 spaces (2 for `.json` and `.yml`)       |
+| Tabs            | No — spaces only                          |
+| Quotes          | Double quotes (`"`) — never single quotes |
+| Semicolons      | Yes                                       |
+| Bracket spacing | Yes — `{ foo }` not `{foo}`               |
+| Arrow parens    | Always — `(x) => x` not `x => x`          |
+| End of line     | LF                                        |
+| Trailing commas | None                                      |
 
 Run formatter: `bun run format`
 Check formatting: `bun run format:check`
@@ -105,17 +105,17 @@ Check formatting: `bun run format:check`
 
 ### Naming Conventions
 
-| Thing                  | Convention                                   | Example                          |
-| ---------------------- | -------------------------------------------- | -------------------------------- |
-| React components       | PascalCase `.tsx`                            | `MessageComposer.tsx`            |
-| Hooks                  | camelCase with `use` prefix                  | `useZero.ts`, `usePrimaryColor.ts` |
-| Utility modules        | kebab-case                                   | `format-date.ts`, `auth-utils.ts` |
-| DB schema files        | kebab-case                                   | `channel-members.ts`             |
-| Drizzle table names    | snake_case (DB column names)                 | `channel_members`                |
-| TypeScript identifiers | camelCase (mapped from snake_case via Drizzle) | `channelMembers`               |
-| Zero schema tables     | camelCase                                    | `channelMembers`                 |
-| Route files            | TanStack Start convention (`$param.tsx`, `$.ts`) | `$channelId.tsx`             |
-| CSS variables          | kebab-case with `--` prefix                  | `--primary`, `--primary-foreground` |
+| Thing                  | Convention                                       | Example                             |
+| ---------------------- | ------------------------------------------------ | ----------------------------------- |
+| React components       | PascalCase `.tsx`                                | `MessageComposer.tsx`               |
+| Hooks                  | camelCase with `use` prefix                      | `useZero.ts`, `usePrimaryColor.ts`  |
+| Utility modules        | kebab-case                                       | `format-date.ts`, `auth-utils.ts`   |
+| DB schema files        | kebab-case                                       | `channel-members.ts`                |
+| Drizzle table names    | snake_case (DB column names)                     | `channel_members`                   |
+| TypeScript identifiers | camelCase (mapped from snake_case via Drizzle)   | `channelMembers`                    |
+| Zero schema tables     | camelCase                                        | `channelMembers`                    |
+| Route files            | TanStack Start convention (`$param.tsx`, `$.ts`) | `$channelId.tsx`                    |
+| CSS variables          | kebab-case with `--` prefix                      | `--primary`, `--primary-foreground` |
 
 ---
 
@@ -126,13 +126,14 @@ These rules are **critical**. Violating them will cause data sync failures or ty
 ### Schema Mapping
 
 - Zero schema column definitions **must** use `.from("snake_case_name")` to map database column names to camelCase TypeScript names.
-  ```ts
-  // CORRECT
-  channelId: string().from("channel_id")
 
-  // WRONG — Zero will not find the column
-  channelId: string()
-  ```
+    ```ts
+    // CORRECT
+    channelId: string().from("channel_id");
+
+    // WRONG — Zero will not find the column
+    channelId: string();
+    ```
 
 - Every table defined in `src/zero/schema.ts` must mirror its corresponding Drizzle table exactly. If the DB column is `is_deleted`, the Zero column is `isDeleted: boolean().from("is_deleted")`.
 
@@ -145,6 +146,7 @@ These rules are **critical**. Violating them will cause data sync failures or ty
 ### Mutation Flow
 
 Mutations **never** write directly to the Zero client. The flow is always:
+
 ```
 Zero client (optimistic) → /api/zero/mutate → Drizzle → Postgres → zero-cache → all clients
 ```
@@ -163,6 +165,7 @@ Zero client (optimistic) → /api/zero/mutate → Drizzle → Postgres → zero-
 ### Schema Change Pattern
 
 Zero uses an **expand/migrate/contract** pattern for schema changes:
+
 1. Add new columns/tables (expand) — deploy
 2. Migrate data if needed
 3. Remove old columns (contract) — deploy
@@ -187,18 +190,18 @@ Never remove a column and add a replacement in the same deployment.
 
 ### ID Strategy
 
-| Table               | ID Type | Generation        | Reason                              |
-| ------------------- | ------- | ----------------- | ----------------------------------- |
-| `user`              | `text`  | Better-Auth / nanoid | Better-Auth managed               |
-| `session`           | `text`  | Better-Auth       | Better-Auth managed                 |
-| `account`           | `text`  | Better-Auth       | Better-Auth managed                 |
-| `channels`          | `uuid`  | `gen_random_uuid()` | Server-generated is fine            |
-| `channel_members`   | `uuid`  | `gen_random_uuid()` | Server-generated is fine            |
-| `messages`          | `text`  | `nanoid()` client-side | Required by Zero optimistic mutations |
-| `dm_conversations`  | `uuid`  | `gen_random_uuid()` | Server-generated is fine            |
-| `direct_messages`   | `text`  | `nanoid()` client-side | Required by Zero optimistic mutations |
-| `invitations`       | `uuid`  | `gen_random_uuid()` | Server-generated is fine            |
-| `user_preferences`  | `text`  | FK from `user.id` | 1-to-1 with user                    |
+| Table              | ID Type | Generation             | Reason                                |
+| ------------------ | ------- | ---------------------- | ------------------------------------- |
+| `user`             | `text`  | Better-Auth / nanoid   | Better-Auth managed                   |
+| `session`          | `text`  | Better-Auth            | Better-Auth managed                   |
+| `account`          | `text`  | Better-Auth            | Better-Auth managed                   |
+| `channels`         | `uuid`  | `gen_random_uuid()`    | Server-generated is fine              |
+| `channel_members`  | `uuid`  | `gen_random_uuid()`    | Server-generated is fine              |
+| `messages`         | `text`  | `nanoid()` client-side | Required by Zero optimistic mutations |
+| `dm_conversations` | `uuid`  | `gen_random_uuid()`    | Server-generated is fine              |
+| `direct_messages`  | `text`  | `nanoid()` client-side | Required by Zero optimistic mutations |
+| `invitations`      | `uuid`  | `gen_random_uuid()`    | Server-generated is fine              |
+| `user_preferences` | `text`  | FK from `user.id`      | 1-to-1 with user                      |
 
 ### Soft Deletes
 
@@ -239,7 +242,7 @@ Never remove a column and add a replacement in the same deployment.
 
 - The **first registered user** is automatically assigned `role = "admin"`.
 - This is implemented in a Better-Auth `after` hook on `createUser`:
-  - After insert, count users: if exactly 1 exists, set `role = "admin"` for that user ID.
+    - After insert, count users: if exactly 1 exists, set `role = "admin"` for that user ID.
 - All subsequent users default to `role = "member"`.
 
 ### Protected Routes
@@ -267,18 +270,18 @@ Never remove a column and add a replacement in the same deployment.
 
 ### Channel Rules
 
-| Action                  | Permitted For                        |
-| ----------------------- | ------------------------------------ |
-| Create channel          | Any authenticated user               |
-| Edit name/description   | Channel owner or global admin        |
-| Change public ↔ private | Channel owner or global admin        |
-| Archive channel         | Channel owner or global admin        |
-| Invite to channel       | Channel owner or global admin        |
-| Remove member           | Channel owner or global admin        |
-| Join public channel     | Any authenticated user               |
-| Leave channel           | Any member (not sole owner)          |
-| Delete channel          | Global admin only                    |
-| Browse public channels  | Any authenticated user               |
+| Action                  | Permitted For                 |
+| ----------------------- | ----------------------------- |
+| Create channel          | Any authenticated user        |
+| Edit name/description   | Channel owner or global admin |
+| Change public ↔ private | Channel owner or global admin |
+| Archive channel         | Channel owner or global admin |
+| Invite to channel       | Channel owner or global admin |
+| Remove member           | Channel owner or global admin |
+| Join public channel     | Any authenticated user        |
+| Leave channel           | Any member (not sole owner)   |
+| Delete channel          | Global admin only             |
+| Browse public channels  | Any authenticated user        |
 
 - The **`#general` channel is protected**: it cannot be archived or deleted. This is enforced in the mutator, not just the UI.
 - All new users are automatically added to `#general` when they register.
@@ -288,14 +291,14 @@ Never remove a column and add a replacement in the same deployment.
 
 ### Direct Message Rules
 
-| Action                  | Permitted For                           |
-| ----------------------- | --------------------------------------- |
-| Start DM conversation   | Any user (with any other workspace user) |
-| Send DM                 | Conversation participants only          |
-| Edit DM                 | Sender only                             |
-| Delete DM               | Sender only (soft delete)               |
-| View DM history         | Conversation participants only          |
-| Admin read access       | **No** — DMs are private from all admins |
+| Action                | Permitted For                            |
+| --------------------- | ---------------------------------------- |
+| Start DM conversation | Any user (with any other workspace user) |
+| Send DM               | Conversation participants only           |
+| Edit DM               | Sender only                              |
+| Delete DM             | Sender only (soft delete)                |
+| View DM history       | Conversation participants only           |
+| Admin read access     | **No** — DMs are private from all admins |
 
 - Only one conversation may exist per user pair — enforced by the `UNIQUE(user1_id, user2_id)` constraint and `CHECK(user1_id < user2_id)`.
 - When opening a DM, the `updateDmLastRead` mutator is called to clear the unread indicator.
@@ -336,6 +339,7 @@ DATABASE_URL=              # postgresql://user:pass@localhost:5432/db (host-faci
 # Zero
 ZERO_UPSTREAM_DB=          # postgresql://user:pass@postgres:5432/db (Docker internal)
 ZERO_AUTH_SECRET=          # shared secret, generate: openssl rand -base64 32
+ZERO_ADMIN_PASSWORD=       # zero-cache admin password, generate: openssl rand -base64 16
 VITE_ZERO_SERVER_URL=      # e.g. http://localhost:4848
 
 # Email (optional — invite emails)
@@ -364,12 +368,12 @@ Verify WAL: `docker compose exec postgres psql -U <user> -c "SHOW wal_level;"`
 
 ## User Preferences
 
-| Preference      | Type   | Default      | Options                             |
-| --------------- | ------ | ------------ | ----------------------------------- |
-| `display_name`  | string | From registration name | 2–50 chars, required      |
-| `primary_color` | hex    | `#06b6d4`    | Any valid hex color                 |
-| `date_format`   | enum   | `MM/DD/YYYY` | `MM/DD/YYYY`, `DD/MM/YYYY`, `YYYY-MM-DD` |
-| `time_format`   | enum   | `12h`        | `12h`, `24h`                        |
+| Preference      | Type   | Default                | Options                                  |
+| --------------- | ------ | ---------------------- | ---------------------------------------- |
+| `display_name`  | string | From registration name | 2–50 chars, required                     |
+| `primary_color` | hex    | `#06b6d4`              | Any valid hex color                      |
+| `date_format`   | enum   | `MM/DD/YYYY`           | `MM/DD/YYYY`, `DD/MM/YYYY`, `YYYY-MM-DD` |
+| `time_format`   | enum   | `12h`                  | `12h`, `24h`                             |
 
 - `primary_color` is applied as `--primary` CSS variable on `:root` at app init and immediately on change.
 - `--primary-foreground` is derived from the color's luminance (dark color → light text, light color → dark text).
@@ -381,15 +385,15 @@ Verify WAL: `docker compose exec postgres psql -U <user> -c "SHOW wal_level;"`
 
 ### Extensions
 
-| Extension          | Package                                  | Purpose                        |
-| ------------------ | ---------------------------------------- | ------------------------------ |
-| `StarterKit`       | `@tiptap/starter-kit`                    | Bold, italic, strike, code, breaks, lists, blockquotes |
-| `Underline`        | `@tiptap/extension-underline`            | Underline                      |
-| `CodeBlockLowlight`| `@tiptap/extension-code-block-lowlight`  | Syntax-highlighted code blocks |
-| `Mention`          | `@tiptap/extension-mention`              | @user autocomplete             |
-| `Emoji`            | `@tiptap/extension-emoji`               | Emoji picker + `:shortcode:`   |
-| `Placeholder`      | `@tiptap/extension-placeholder`          | Input hint text                |
-| `Link`             | `@tiptap/extension-link`                 | Auto-detect URLs               |
+| Extension           | Package                                 | Purpose                                                |
+| ------------------- | --------------------------------------- | ------------------------------------------------------ |
+| `StarterKit`        | `@tiptap/starter-kit`                   | Bold, italic, strike, code, breaks, lists, blockquotes |
+| `Underline`         | `@tiptap/extension-underline`           | Underline                                              |
+| `CodeBlockLowlight` | `@tiptap/extension-code-block-lowlight` | Syntax-highlighted code blocks                         |
+| `Mention`           | `@tiptap/extension-mention`             | @user autocomplete                                     |
+| `Emoji`             | `@tiptap/extension-emoji`               | Emoji picker + `:shortcode:`                           |
+| `Placeholder`       | `@tiptap/extension-placeholder`         | Input hint text                                        |
+| `Link`              | `@tiptap/extension-link`                | Auto-detect URLs                                       |
 
 ### Behavior
 
@@ -438,16 +442,16 @@ bun run db:generate
 
 ## Phase Reference
 
-| Phase | Focus                          | Plan File                                |
-| ----- | ------------------------------ | ---------------------------------------- |
-| 0     | Scaffold, Bun, TypeScript      | `plans/phase-00-project-init.md`         |
-| 1     | Docker, Drizzle config         | `plans/phase-01-infrastructure.md`       |
-| 2     | Full schema + migrations       | `plans/phase-02-database-schema.md`      |
-| 3     | Better-Auth + login/register   | `plans/phase-03-authentication.md`       |
-| 4     | Zero schema, endpoints, client | `plans/phase-04-zero-sync.md`            |
-| 5     | Sidebar, shell layout          | `plans/phase-05-layout-navigation.md`    |
-| 6     | Channel CRUD + membership      | `plans/phase-06-channels.md`             |
-| 7     | TipTap editor + messaging      | `plans/phase-07-messaging.md`            |
-| 8     | 1-on-1 DM conversations        | `plans/phase-08-direct-messages.md`      |
-| 9     | Profile + color + formats      | `plans/phase-09-user-preferences.md`     |
-| 10    | Invite/remove users, admin UI  | `plans/phase-10-administration.md`       |
+| Phase | Focus                          | Plan File                             |
+| ----- | ------------------------------ | ------------------------------------- |
+| 0     | Scaffold, Bun, TypeScript      | `plans/phase-00-project-init.md`      |
+| 1     | Docker, Drizzle config         | `plans/phase-01-infrastructure.md`    |
+| 2     | Full schema + migrations       | `plans/phase-02-database-schema.md`   |
+| 3     | Better-Auth + login/register   | `plans/phase-03-authentication.md`    |
+| 4     | Zero schema, endpoints, client | `plans/phase-04-zero-sync.md`         |
+| 5     | Sidebar, shell layout          | `plans/phase-05-layout-navigation.md` |
+| 6     | Channel CRUD + membership      | `plans/phase-06-channels.md`          |
+| 7     | TipTap editor + messaging      | `plans/phase-07-messaging.md`         |
+| 8     | 1-on-1 DM conversations        | `plans/phase-08-direct-messages.md`   |
+| 9     | Profile + color + formats      | `plans/phase-09-user-preferences.md`  |
+| 10    | Invite/remove users, admin UI  | `plans/phase-10-administration.md`    |

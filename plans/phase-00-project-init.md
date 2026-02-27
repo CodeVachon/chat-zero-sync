@@ -17,9 +17,9 @@ Scaffold the TanStack Start application with ShadCN, configure Bun as the packag
 ### Scaffold
 
 - [ ] Run the ShadCN TanStack Start scaffold command:
-  ```bash
-  bunx --bun shadcn@latest create --preset "https://ui.shadcn.com/init?base=base&style=nova&baseColor=neutral&theme=cyan&iconLibrary=lucide&font=dm-sans&menuAccent=subtle&menuColor=default&radius=small&template=start&rtl=false" --template start
-  ```
+    ```bash
+    bunx --bun shadcn@latest create --preset "https://ui.shadcn.com/init?base=base&style=nova&baseColor=neutral&theme=cyan&iconLibrary=lucide&font=dm-sans&menuAccent=subtle&menuColor=default&radius=small&template=start&rtl=false" --template start
+    ```
 - [ ] Confirm the project was created in the current directory (not a subdirectory)
 - [ ] Verify `bun.lock` (or `bun.lockb`) is present — confirms Bun is the package manager
 - [ ] Confirm `package.json` uses `bun` scripts (`bun run dev`, `bun run build`, etc.)
@@ -33,37 +33,39 @@ Scaffold the TanStack Start application with ShadCN, configure Bun as the packag
 ### Project Structure
 
 - [ ] Confirm or create the following directories:
-  - `src/routes/` — TanStack Start file-based routes
-  - `src/components/` — shared React components
-  - `src/lib/` — utility modules (auth client, db, etc.)
-  - `src/db/` — Drizzle schema and client
-  - `src/zero/` — Zero schema, queries, mutators
-  - `src/hooks/` — custom React hooks
-  - `src/types/` — shared TypeScript types
+    - `src/routes/` — TanStack Start file-based routes
+    - `src/components/` — shared React components
+    - `src/lib/` — utility modules (auth client, db, etc.)
+    - `src/db/` — Drizzle schema and client
+    - `src/zero/` — Zero schema, queries, mutators
+    - `src/hooks/` — custom React hooks
+    - `src/types/` — shared TypeScript types
 - [ ] Add `plans/` to `.gitignore`? (No — keep plans in repo for tracking)
 
 ### Environment
 
 - [ ] Create `.env.example` with all required variable keys (no values):
-  ```
-  # App
-  BETTER_AUTH_SECRET=
-  BETTER_AUTH_URL=
 
-  # Database
-  DATABASE_URL=
+    ```
+    # App
+    BETTER_AUTH_SECRET=
+    BETTER_AUTH_URL=
 
-  # Zero
-  ZERO_UPSTREAM_DB=
-  ZERO_AUTH_SECRET=
+    # Database
+    DATABASE_URL=
 
-  # Email (optional — for invite emails)
-  SMTP_HOST=
-  SMTP_PORT=
-  SMTP_USER=
-  SMTP_PASS=
-  SMTP_FROM=
-  ```
+    # Zero
+    ZERO_UPSTREAM_DB=
+    ZERO_AUTH_SECRET=
+
+    # Email (optional — for invite emails)
+    SMTP_HOST=
+    SMTP_PORT=
+    SMTP_USER=
+    SMTP_PASS=
+    SMTP_FROM=
+    ```
+
 - [ ] Copy `.env.example` → `.env` and fill in local dev values
 - [ ] Ensure `.env` is in `.gitignore`
 

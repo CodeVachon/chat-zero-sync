@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chatuser
+      POSTGRES_PASSWORD: chatpass
+      POSTGRES_DB: chatdb
+    command: postgres -c wal_level=logical
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatuser -d chatdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  zero-cache:
+    image: rocicorp/zero:latest
+    restart: unless-stopped
+    environment:
+      ZERO_UPSTREAM_DB: ${ZERO_UPSTREAM_DB}
+      ZERO_AUTH_SECRET: ${ZERO_AUTH_SECRET}
+      ZERO_ADMIN_PASSWORD: ${ZERO_ADMIN_PASSWORD}
+      ZERO_CVR_MAX_CONNS: 20
+      ZERO_CHANGE_MAX_CONNS: 5
+      # URL of the app's query endpoint (zero-cache calls this to resolve named queries)
+      ZERO_QUERY_URL: ${ZERO_QUERY_URL:-http://host.docker.internal:3000/api/zero/queries}
+      # URL of the app's mutate endpoint (zero-cache calls this to execute mutations)
+      ZERO_MUTATE_URL: ${ZERO_MUTATE_URL:-http://host.docker.internal:3000/api/zero/mutate}
+    ports:
+      - "4848:4848"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
