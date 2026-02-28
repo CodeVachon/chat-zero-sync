@@ -273,11 +273,15 @@ export function ChannelManagementPanel({ channels: initialChannels }: ChannelMan
                                                         <>
                                                             {isGeneral ? (
                                                                 <Tooltip>
-                                                                    <TooltipTrigger>
-                                                                        <DropdownMenuItem disabled>
-                                                                            <Archive className="size-4" />
-                                                                            Archive
-                                                                        </DropdownMenuItem>
+                                                                    <TooltipTrigger
+                                                                        render={
+                                                                            <DropdownMenuItem
+                                                                                disabled
+                                                                            />
+                                                                        }
+                                                                    >
+                                                                        <Archive className="size-4" />
+                                                                        Archive
                                                                     </TooltipTrigger>
                                                                     <TooltipContent>
                                                                         Cannot archive the default

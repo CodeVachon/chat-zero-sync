@@ -1,7 +1,7 @@
 import { useState, useId } from "react";
-import { nanoid } from "nanoid";
 import { useQuery } from "@rocicorp/zero/react";
 import { useZero } from "@/hooks/useZero";
+import { newUUID } from "@/lib/utils";
 import { mutators } from "@/zero/mutators";
 import { queries } from "@/zero/queries";
 import {
@@ -79,7 +79,7 @@ export function InviteToChannelModal({
                         mutators.channels.invite({
                             channelId,
                             userId,
-                            memberId: nanoid()
+                            memberId: newUUID()
                         })
                     )
                 )

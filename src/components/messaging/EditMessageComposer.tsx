@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -53,9 +53,16 @@ export function EditMessageComposer({
         [zero, messageId, onSaved, messageType]
     );
 
+    const handleSaveRef = useRef(handleSave);
+    handleSaveRef.current = handleSave;
+
+    const onCancelRef = useRef(onCancel);
+    onCancelRef.current = onCancel;
+
     const editor = useEditor({
+        immediatelyRender: false,
         extensions: [
-            StarterKit.configure({ codeBlock: false }),
+            StarterKit.configure({ codeBlock: false, link: false, underline: false }),
             Underline,
             CodeBlockLowlight.configure({ lowlight }),
             Link.configure({ openOnClick: false, autolink: true })
@@ -68,7 +75,7 @@ export function EditMessageComposer({
             handleKeyDown: (view, event) => {
                 if (event.key === "Escape") {
                     event.preventDefault();
-                    onCancel();
+                    onCancelRef.current();
                     return true;
                 }
                 if (event.key === "Enter" && !event.shiftKey) {
@@ -76,7 +83,7 @@ export function EditMessageComposer({
                     const content = view.state.doc.toJSON();
                     const text = view.state.doc.textContent.trim();
                     if (!text) return true;
-                    void handleSave(content);
+                    void handleSaveRef.current(content);
                     return true;
                 }
                 return false;

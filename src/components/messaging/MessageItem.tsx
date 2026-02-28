@@ -21,7 +21,7 @@ import { getInitials, avatarColorForId } from "@/lib/avatar-utils";
 // ---------------------------------------------------------------------------
 
 const htmlExtensions = [
-    StarterKit.configure({ codeBlock: false }),
+    StarterKit.configure({ codeBlock: false, link: false, underline: false }),
     Underline,
     CodeBlockLowlight.configure({ lowlight }),
     Link.configure({ openOnClick: false }),

@@ -84,16 +84,18 @@ export function Sidebar({ session, onNavigate }: SidebarProps) {
                                 Channels
                             </span>
                             <Tooltip>
-                                <TooltipTrigger>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-5 w-5 text-sidebar-foreground/60 hover:text-sidebar-foreground"
-                                        aria-label="Create channel"
-                                        onClick={() => setCreateChannelOpen(true)}
-                                    >
-                                        <Plus className="h-3.5 w-3.5" />
-                                    </Button>
+                                <TooltipTrigger
+                                    render={
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-5 w-5 text-sidebar-foreground/60 hover:text-sidebar-foreground"
+                                            aria-label="Create channel"
+                                            onClick={() => setCreateChannelOpen(true)}
+                                        />
+                                    }
+                                >
+                                    <Plus className="h-3.5 w-3.5" />
                                 </TooltipTrigger>
                                 <TooltipContent side="right">Create channel</TooltipContent>
                             </Tooltip>
@@ -115,21 +117,23 @@ export function Sidebar({ session, onNavigate }: SidebarProps) {
                                     });
                                     return (
                                         <Tooltip key={channel.id}>
-                                            <TooltipTrigger>
-                                                <Link
-                                                    to="/channels/$channelId"
-                                                    params={{ channelId: channel.id }}
-                                                    onClick={onNavigate}
-                                                    className={[
-                                                        "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors w-full",
-                                                        isActive
-                                                            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                                                            : "text-sidebar-foreground/80 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-                                                    ].join(" ")}
-                                                >
-                                                    <Hash className="h-4 w-4 shrink-0 opacity-60" />
-                                                    <span className="truncate">{channel.name}</span>
-                                                </Link>
+                                            <TooltipTrigger
+                                                render={
+                                                    <Link
+                                                        to="/channels/$channelId"
+                                                        params={{ channelId: channel.id }}
+                                                        onClick={onNavigate}
+                                                        className={[
+                                                            "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors w-full",
+                                                            isActive
+                                                                ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                                                                : "text-sidebar-foreground/80 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                                                        ].join(" ")}
+                                                    />
+                                                }
+                                            >
+                                                <Hash className="h-4 w-4 shrink-0 opacity-60" />
+                                                <span className="truncate">{channel.name}</span>
                                             </TooltipTrigger>
                                             {channel.description && (
                                                 <TooltipContent side="right" className="max-w-xs">
@@ -202,16 +206,18 @@ export function Sidebar({ session, onNavigate }: SidebarProps) {
                                 Direct Messages
                             </span>
                             <Tooltip>
-                                <TooltipTrigger>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-5 w-5 text-sidebar-foreground/60 hover:text-sidebar-foreground"
-                                        aria-label="New direct message"
-                                        onClick={() => setNewDmOpen(true)}
-                                    >
-                                        <Plus className="h-3.5 w-3.5" />
-                                    </Button>
+                                <TooltipTrigger
+                                    render={
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-5 w-5 text-sidebar-foreground/60 hover:text-sidebar-foreground"
+                                            aria-label="New direct message"
+                                            onClick={() => setNewDmOpen(true)}
+                                        />
+                                    }
+                                >
+                                    <Plus className="h-3.5 w-3.5" />
                                 </TooltipTrigger>
                                 <TooltipContent side="right">New direct message</TooltipContent>
                             </Tooltip>
@@ -288,23 +294,25 @@ export function Sidebar({ session, onNavigate }: SidebarProps) {
                 {/* User footer */}
                 <div className="shrink-0 border-t p-2">
                     <DropdownMenu>
-                        <DropdownMenuTrigger>
-                            <button className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-sidebar-accent/50">
-                                <Avatar className="h-7 w-7 shrink-0 text-xs">
-                                    <AvatarFallback
-                                        style={{
-                                            backgroundColor: primaryColor,
-                                            color: avatarFg
-                                        }}
-                                    >
-                                        {getInitials(displayName ?? user.name)}
-                                    </AvatarFallback>
-                                </Avatar>
-                                <span className="flex-1 truncate text-left text-sidebar-foreground font-medium">
-                                    {displayName ?? user.name}
-                                </span>
-                                <Settings className="h-4 w-4 shrink-0 text-sidebar-foreground/50" />
-                            </button>
+                        <DropdownMenuTrigger
+                            render={
+                                <button className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-sidebar-accent/50" />
+                            }
+                        >
+                            <Avatar className="h-7 w-7 shrink-0 text-xs">
+                                <AvatarFallback
+                                    style={{
+                                        backgroundColor: primaryColor,
+                                        color: avatarFg
+                                    }}
+                                >
+                                    {getInitials(displayName ?? user.name)}
+                                </AvatarFallback>
+                            </Avatar>
+                            <span className="flex-1 truncate text-left text-sidebar-foreground font-medium">
+                                {displayName ?? user.name}
+                            </span>
+                            <Settings className="h-4 w-4 shrink-0 text-sidebar-foreground/50" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" side="top" className="w-52">
                             <DropdownMenuItem>

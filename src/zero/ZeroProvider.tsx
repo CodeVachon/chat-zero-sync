@@ -98,9 +98,10 @@ export function ZeroProvider({ userID, role, children }: ZeroProviderProps) {
     }, [zero]);
 
     if (!zero) {
-        // Zero is initialising — render children anyway so the layout renders
-        // but they will not have access to Zero data yet.
-        return <>{children}</>;
+        // Zero is initialising — do NOT render children because downstream
+        // consumers (e.g. UserPreferencesProvider) call useQuery which requires
+        // the BaseZeroProvider context to be mounted.
+        return null;
     }
 
     return (

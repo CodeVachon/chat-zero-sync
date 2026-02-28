@@ -1,4 +1,4 @@
-import { useState, useId } from "react";
+import { useState, useEffect, useId } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useZero } from "@/hooks/useZero";
 import { mutators } from "@/zero/mutators";
@@ -81,6 +81,16 @@ export function ChannelSettingsPanel({
     const [deleteConfirmName, setDeleteConfirmName] = useState("");
     const [dangerLoading, setDangerLoading] = useState(false);
     const [dangerError, setDangerError] = useState<string | null>(null);
+
+    // Reset form state whenever the channel changes (e.g. navigating between channels)
+    useEffect(() => {
+        setName(channel.name);
+        setDescription(channel.description ?? "");
+        setIsPrivate(channel.isPrivate);
+        setSaveError(null);
+        setSaveSuccess(false);
+        setTab("general");
+    }, [channel.id, channel.name, channel.description, channel.isPrivate]);
 
     const isDirty =
         name.trim() !== channel.name ||

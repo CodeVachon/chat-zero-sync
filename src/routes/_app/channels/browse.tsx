@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@rocicorp/zero/react";
-import { nanoid } from "nanoid";
+
 import { Hash, Search } from "lucide-react";
 import { useZero } from "@/hooks/useZero";
+import { newUUID } from "@/lib/utils";
 import { mutators } from "@/zero/mutators";
 import { queries } from "@/zero/queries";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/_app/channels/browse")({
 
 function BrowseChannels() {
     const zero = useZero();
+    const router = useRouter();
 
     const [channels] = useQuery(queries.channels());
     // Real membership data from Zero — updates live as joins are confirmed.
@@ -41,7 +43,12 @@ function BrowseChannels() {
         setJoiningId(channelId);
         setJoinError(null);
         try {
-            await zero.mutate(mutators.channels.join({ channelId, memberId: nanoid() }));
+            await zero.mutate(mutators.channels.join({ channelId, memberId: newUUID() }));
+            // Navigate to the channel after a successful join
+            await router.navigate({
+                to: "/channels/$channelId",
+                params: { channelId }
+            });
         } catch (err) {
             setJoinError(err instanceof Error ? err.message : "Failed to join channel");
         } finally {

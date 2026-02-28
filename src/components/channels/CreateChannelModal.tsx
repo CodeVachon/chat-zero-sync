@@ -1,7 +1,7 @@
 import { useState, useId } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { nanoid } from "nanoid";
 import { useZero } from "@/hooks/useZero";
+import { newUUID } from "@/lib/utils";
 import { mutators } from "@/zero/mutators";
 import { toSlug } from "@/lib/channel-utils";
 import {
@@ -55,8 +55,8 @@ export function CreateChannelModal({ open, onOpenChange }: CreateChannelModalPro
         setError(null);
 
         try {
-            const channelId = nanoid();
-            const memberId = nanoid();
+            const channelId = newUUID();
+            const memberId = newUUID();
 
             await zero.mutate(
                 mutators.channels.create({

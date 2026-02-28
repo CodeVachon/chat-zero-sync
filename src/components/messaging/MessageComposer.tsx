@@ -278,10 +278,25 @@ export function MessageComposer(props: MessageComposerProps) {
         [zero, mode, isSubmitting, channelId, conversationId]
     );
 
+    // Use a ref for handleSubmit so the editor's handleKeyDown closure always
+    // calls the latest version without forcing the editor to be recreated.
+    const handleSubmitRef = useRef(handleSubmit);
+    handleSubmitRef.current = handleSubmit;
+
+    // Refs to always access the latest editor/functions from inside closures
+    // that are captured once (e.g. ProseMirror handleKeyDown).
+    const editorRef = useRef<ReturnType<typeof useEditor>>(null);
+    const resetEditorRef = useRef<() => void>(() => {});
+
     const editor = useEditor({
+        // SSR: do not create the editor during server-side rendering —
+        // it will be created on the first client-side render instead.
+        immediatelyRender: false,
         extensions: [
             StarterKit.configure({
                 codeBlock: false, // replaced by CodeBlockLowlight
+                link: false, // configured separately below
+                underline: false, // configured separately below
                 hardBreak: {
                     keepMarks: false
                 }
@@ -353,15 +368,17 @@ export function MessageComposer(props: MessageComposerProps) {
             attributes: {
                 class: "prose prose-sm dark:prose-invert max-w-none focus:outline-none min-h-[36px] px-3 py-2 text-sm"
             },
-            handleKeyDown: (view, event) => {
+            handleKeyDown: (_view, event) => {
                 // Enter sends, Shift+Enter inserts a newline (hard break)
                 if (event.key === "Enter" && !event.shiftKey) {
                     event.preventDefault();
-                    const content = view.state.doc.toJSON();
-                    const text = view.state.doc.textContent.trim();
+                    const ed = editorRef.current;
+                    if (!ed) return true;
+                    const content = ed.getJSON();
+                    const text = ed.state.doc.textContent.trim();
                     if (!text) return true;
-                    void handleSubmit(content).then(() => {
-                        view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
+                    void handleSubmitRef.current(content).then(() => {
+                        resetEditorRef.current();
                     });
                     return true;
                 }
@@ -371,7 +388,24 @@ export function MessageComposer(props: MessageComposerProps) {
         editable: !disabled
     });
 
+    editorRef.current = editor;
+
     if (!editor) return null;
+
+    /**
+     * Fully reset the editor after sending a message.
+     * `clearContent` alone leaves ProseMirror's storedMarks intact, so the
+     * next keystroke would reapply the previous formatting. We explicitly
+     * dispatch a transaction that removes storedMarks after clearing.
+     */
+    const resetEditor = () => {
+        editor.chain().clearContent(true).focus().run();
+        // Remove any lingering stored marks so toolbar indicators clear
+        const { tr } = editor.state;
+        tr.setStoredMarks([]);
+        editor.view.dispatch(tr);
+    };
+    resetEditorRef.current = resetEditor;
 
     const insertEmoji = (emoji: string) => {
         editor.chain().focus().insertContent(emoji).run();
@@ -381,7 +415,7 @@ export function MessageComposer(props: MessageComposerProps) {
     return (
         <div
             className={cn(
-                "border rounded-lg bg-background overflow-hidden",
+                "border rounded-lg bg-background",
                 disabled && "opacity-60 pointer-events-none"
             )}
         >
@@ -459,12 +493,12 @@ export function MessageComposer(props: MessageComposerProps) {
                         <Smile className="h-3.5 w-3.5" />
                     </ToolbarButton>
                     {showEmoji && (
-                        <div className="absolute bottom-full right-0 mb-1 bg-popover border rounded-md shadow-md p-2 grid grid-cols-8 gap-1 z-50">
+                        <div className="absolute bottom-full right-0 mb-1 bg-popover border rounded-md shadow-md p-2 grid grid-cols-8 gap-1 z-50 w-max">
                             {COMMON_EMOJIS.map((emoji) => (
                                 <button
                                     key={emoji}
                                     type="button"
-                                    className="text-base hover:bg-accent rounded p-0.5 transition-colors"
+                                    className="flex items-center justify-center size-8 text-lg hover:bg-accent rounded transition-colors"
                                     onClick={() => insertEmoji(emoji)}
                                 >
                                     {emoji}
@@ -495,7 +529,7 @@ export function MessageComposer(props: MessageComposerProps) {
                         const text = editor.state.doc.textContent.trim();
                         if (!text) return;
                         void handleSubmit(content).then(() => {
-                            editor.commands.clearContent(true);
+                            resetEditor();
                         });
                     }}
                 >

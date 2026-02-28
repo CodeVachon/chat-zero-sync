@@ -21,6 +21,7 @@
     "@base-ui/react": "^1.2.0",
     "@fontsource-variable/dm-sans": "^5.2.8",
     "@rocicorp/zero": "^0.25.12",
+    "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.0.6",
     "@tanstack/react-devtools": "^0.7.0",
     "@tanstack/react-router": "^1.132.0",
