@@ -4,7 +4,7 @@ import { useZero } from "@/hooks/useZero";
 import { usePrimaryColor } from "@/hooks/usePrimaryColor";
 import { mutators } from "@/zero/mutators";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
-import type { DateFormat, TimeFormat } from "@/context/UserPreferencesContext";
+import type { DateFormat, TimeFormat, ThemePreference } from "@/context/UserPreferencesContext";
 import { ColorPicker } from "@/components/settings/ColorPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { formatMessageTime, formatDateSeparator } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
+import { Sun, Moon, Monitor } from "lucide-react";
 
 // ---------------------------------------------------------------------------
 // Component
@@ -34,6 +35,7 @@ export function ProfileSettingsForm() {
     const [primaryColor, setPrimaryColor] = useState(prefs.primaryColor);
     const [dateFormat, setDateFormat] = useState<DateFormat>(prefs.dateFormat);
     const [timeFormat, setTimeFormat] = useState<TimeFormat>(prefs.timeFormat);
+    const [theme, setTheme] = useState<ThemePreference>(prefs.theme);
 
     const [isSaving, setIsSaving] = useState(false);
     const [nameError, setNameError] = useState<string | null>(null);
@@ -65,7 +67,8 @@ export function ProfileSettingsForm() {
                     displayName: trimmedName,
                     primaryColor,
                     dateFormat,
-                    timeFormat
+                    timeFormat,
+                    theme
                 })
             );
             toast.success("Preferences saved");
@@ -150,6 +153,44 @@ export function ProfileSettingsForm() {
                         >
                             Online
                         </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* ----------------------------------------------------------------
+                Theme
+            ---------------------------------------------------------------- */}
+            <Card>
+                <CardHeader>
+                    <CardTitle>Theme</CardTitle>
+                    <CardDescription>
+                        Choose between light mode, dark mode, or follow your system preference.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex gap-2">
+                        {(
+                            [
+                                { value: "light", label: "Light", icon: Sun },
+                                { value: "dark", label: "Dark", icon: Moon },
+                                { value: "system", label: "System", icon: Monitor }
+                            ] as const
+                        ).map(({ value, label, icon: Icon }) => (
+                            <button
+                                key={value}
+                                type="button"
+                                onClick={() => setTheme(value)}
+                                className={cn(
+                                    "flex items-center gap-2 rounded-md border px-4 py-2 text-sm transition-colors",
+                                    theme === value
+                                        ? "border-primary bg-primary text-primary-foreground"
+                                        : "border-input hover:bg-accent hover:text-accent-foreground"
+                                )}
+                            >
+                                <Icon className="h-4 w-4" />
+                                {label}
+                            </button>
+                        ))}
                     </div>
                 </CardContent>
             </Card>

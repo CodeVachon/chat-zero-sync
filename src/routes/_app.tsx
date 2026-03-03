@@ -8,6 +8,7 @@ import { userPreferences } from "@/db/schema";
 import { ZeroProvider } from "@/zero/ZeroProvider";
 import { AppShell } from "@/components/layout/AppShell";
 import { UserPreferencesProvider } from "@/context/UserPreferencesContext";
+import type { ThemePreference } from "@/context/UserPreferencesContext";
 
 // ---------------------------------------------------------------------------
 // Server function — fetch session + user preferences in one shot
@@ -19,14 +20,18 @@ const getServerSession = createServerFn().handler(async () => {
     if (!session) return null;
 
     const [prefs] = await db
-        .select({ primaryColor: userPreferences.primaryColor })
+        .select({
+            primaryColor: userPreferences.primaryColor,
+            theme: userPreferences.theme
+        })
         .from(userPreferences)
         .where(eq(userPreferences.userId, session.user.id))
         .limit(1);
 
     return {
         session,
-        primaryColor: prefs?.primaryColor ?? "#06b6d4"
+        primaryColor: prefs?.primaryColor ?? "#06b6d4",
+        theme: (prefs?.theme ?? "system") as ThemePreference
     };
 });
 
@@ -42,19 +47,20 @@ export const Route = createFileRoute("/_app")({
         }
         return {
             session: result.session,
-            primaryColor: result.primaryColor
+            primaryColor: result.primaryColor,
+            theme: result.theme
         };
     },
     component: AppLayout
 });
 
 function AppLayout() {
-    const { session, primaryColor } = Route.useRouteContext();
+    const { session, primaryColor, theme } = Route.useRouteContext();
     const role = session.user.role === "admin" ? "admin" : "member";
 
     return (
         <ZeroProvider userID={session.user.id} role={role}>
-            <UserPreferencesProvider initialPrimaryColor={primaryColor}>
+            <UserPreferencesProvider initialPrimaryColor={primaryColor} initialTheme={theme}>
                 <AppShell session={session} />
             </UserPreferencesProvider>
         </ZeroProvider>

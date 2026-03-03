@@ -29,6 +29,13 @@
       "when": 1771961951186,
       "tag": "0003_majestic_bloodaxe",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1772239236080,
+      "tag": "0004_past_the_leader",
+      "breakpoints": true
     }
   ]
 }

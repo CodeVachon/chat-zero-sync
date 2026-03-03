@@ -59,7 +59,8 @@ export const auth = betterAuth({
                         displayName: newUser.name,
                         primaryColor: "#06b6d4",
                         dateFormat: "MM/DD/YYYY",
-                        timeFormat: "12h"
+                        timeFormat: "12h",
+                        theme: "system"
                     });
 
                     // Auto-join the #general channel

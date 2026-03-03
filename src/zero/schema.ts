@@ -28,6 +28,7 @@ export const userPreferences = table("userPreferences")
         primaryColor: string().optional().from("primary_color"),
         dateFormat: string().optional().from("date_format"),
         timeFormat: string().optional().from("time_format"),
+        theme: string().optional().from("theme"),
         updatedAt: number().optional().from("updated_at")
     })
     .primaryKey("userId");

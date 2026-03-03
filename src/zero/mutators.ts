@@ -520,7 +520,8 @@ export const mutators = defineMutators({
                     .regex(/^#[0-9a-fA-F]{6}$/)
                     .optional(),
                 dateFormat: z.enum(["MM/DD/YYYY", "DD/MM/YYYY", "YYYY-MM-DD"]).optional(),
-                timeFormat: z.enum(["12h", "24h"]).optional()
+                timeFormat: z.enum(["12h", "24h"]).optional(),
+                theme: z.enum(["light", "dark", "system"]).optional()
             }),
             async ({ tx, ctx, args }) => {
                 await tx.mutate.userPreferences.update({
